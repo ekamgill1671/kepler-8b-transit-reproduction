@@ -46,6 +46,7 @@ The analysis followed these steps:
 11. Used the transit depth to estimate the planet-to-star radius ratio
 12. Used the published stellar radius of Kepler-8 to estimate the radius of Kepler-8b.
 13. Compared the estimated planetary radius with the published value.
+14. Compared different quarters and how it affected the transits of KIC 6922244
 
 # Results
 
