@@ -6,9 +6,9 @@ I analyzed KIC-6922244, a hot Jupiter exoplanet of the star Kepler-8b. It is rou
 ## Initial Light Curve
 To begin looking at whether or not this star had a transiting exoplanet, I first searched for the lightcurve, and I downloaded it, as well as removing NaNs (not a number values) and normalizing it. Normalizing the light curve is important, as it divides the values of a light curve by its median value. This scales the relative brightness data so that the median flux equals 1.0 (or percentage-based relative units), making it easier to analyze transit or variability signals, rather than having to look at large numbers. I held off on removing outliers for now since I want to get to that later and how it can significantly impact how a light curve can look if you aren't careful. 
 
-I am also using the remove_outliers() function on the lightcurve in order to clean my data by removing things like telemetry glitches or harsh cosmic rays. "Sigma" defines the number of standard deviations a data point's absolute value of flux can be from the median before it is classified as an outlier and is deleted from the graph. Before I chose what value sigma could be, I used the initial light curve, and when I measured the noise, the main band of data (the stellar noise) had a total thickness from about 0.998 to 1.002. This means the standard deviation (σ) is roughly 0.001. As I measured the spikes, I noticed there were positive flare-like spikes shooting up to 1.010 and 1.012. I calculated the distance: A spike at 1.010 is 0.010 away from the center line (1.000). Divide that by the noise (0.010 / 0.001), and I got 10 sigma. Goal: I set sigma=8 or 9 since it is the sweet spot because it is just below the height of those huge cosmic ray or flare spikes (deleting them), but safely above the normal stellar noise band. Going below the values 8 or 9 makes it so that it slowly deletes points where the planet transits, as those points come to be seen as "outliers". Using a low sigma (e.g., sigma=3) will cause Lightkurve to treat the transit dip as "bad" data, deleting those points and completely erasing the planet's signal. In "data," you can see how a light curve will be impossible to read and try to find transits because it skews the data and prevents any viewings of a possibly independent threshold of a transit. It is important to choose the best sigma value to keep the integrity of a straight line.
+I am also using the remove_outliers() function on the lightcurve in order to clean my data by removing things like telemetry glitches or harsh cosmic rays. "Sigma" defines the number of standard deviations a data point's absolute value of flux can be from the median before it is classified as an outlier and is deleted from the graph. Before I chose what value sigma could be, I used the initial light curve, and when I measured the noise, the main band of data (the stellar noise) had a total thickness from about 0.998 to 1.002. This means the standard deviation (σ) is roughly 0.001. As I measured the spikes, I noticed there were positive flare-like spikes shooting up to 1.010 and 1.012. I calculated the distance: a spike at 1.010 is 0.010 away from the center line (1.000). Divide that by the noise (0.010 / 0.001), and I got 10 sigma. Goal: I set sigma=8 or 9 since it is the sweet spot because it is just below the height of those huge cosmic ray or flare spikes (deleting them), but safely above the normal stellar noise band. Going below the values 8 or 9 makes it so that it slowly deletes points where the planet transits, as those points come to be seen as "outliers". Using a low sigma (e.g., sigma=3) will cause Lightkurve to treat the transit dip as "bad" data, deleting those points and completely erasing the planet's signal. In "data," you can see how a light curve will be impossible to read and try to find transits because it skews the data and prevents any viewings of a possibly independent threshold of a transit. It is important to choose the best sigma value to keep the integrity of a straight line.
 
-Alternatively, one can also use sigma_upper and sigma_lower, which split the sigma control into two independent thresholds. Sigma_upper will set the threshold for positive spikes pointing upwards (e.g., cosmic rays, stellar flares, etc.). Sigma_lower will set the threshold for negative spikes pointing downward (e.g., independent light curve eclipses). Ideally, it would be best practice to clean the top spikes aggressively, but keep the bottom transits. For now, I am going to use sigma=9, as it is giving me the cleanest results. 
+Alternatively, one can also use sigma_upper and sigma_lower, which split the sigma control into two independent thresholds. Sigma_upper will set the threshold for positive spikes pointing upwards (e.g., cosmic rays, stellar flares, etc.). Sigma_lower will set the threshold for negative spikes pointing downward (e.g., independent light curve eclipses). Ideally, it would be best practice to clean the top spikes aggressively, but keep the bottom transits. For now, I am going to use sigma=9, as it is giving me the cleanest results.I may come back to this later/test this separetly. 
 
 Looking at the initial light curve, we can tell there is a pattern with the dips in the flux. However, right now it is difficult to determine the orbital period for the planet transiting Kepler-8b. There is still some digging that needs to be done for the light curves. 
 
@@ -52,7 +52,7 @@ But why should time_bin_size = 0.01? Why not a different number, and why is binn
 
 Going along with this, why is the window_length equal to 401? What would happen if I chose different window_length values? Is there a difference? To test this, I flattened the light curve using four different window_length values: 101, 201, 401, and 801. The window_length controls the timescale over which Lightkurve estimates the underlying trend in the light curve. Smaller windows allow the flattening filter to respond to shorter-term variations, while larger windows produce a smoother estimate that primarily follows longer-term variations.
 
-I then measured the transit depth for each flattened light curve using the same phase regions. Since I folded the light curve using the BLS-determined transit epoch, the center of the transit occurs at phase 0. I defined the central in-transit region as −0.02<phase<0.02 and the out-of-transit region as phase <−0.1 or phase>0.1. The median flux in each region was used to estimate the typical in-transit and out-of-transit brightness. I then calculated the median flux within each region to obtain representative values for the in-transit and out-of-transit brightness by using the following equation: δ = = F out - F in/ F out. Depending on the value of the window length used, the transit depth changed. 
+I then measured the transit depth for each flattened light curve using the same phase regions. Since I folded the light curve using the BLS-determined transit epoch, the center of the transit occurs at phase 0. I defined the central in-transit region as −0.02<phase<0.02 and the out-of-transit region as phase <−0.1 or phase>0.1. This intentional buffer zone between 0.02 and 0.1 (and -0.02 and -0.1) avoids the sloped edges of the transit (ingress and egress), where the planet is only partially covering the star. Measuring only the flat bottom and the flat baseline prevents skewing the brightness averages.The median flux in each region was used to estimate the typical in-transit and out-of-transit brightness. I then calculated the median flux within each region to obtain representative values for the in-transit and out-of-transit brightness by using the following equation: δ = = F out - F in/ F out. Depending on the value of the window length used, the transit depth changed. 
 
 | Window length |  Transit depth |
 | --------------||--------------|
@@ -89,31 +89,330 @@ Up to this point, I have been using the fourth quarter, which is the fourth 90-d
 After calculating the transit depth and graphing each quarter in its own light kurve, I was able to collect the following data:
 
 
-| Quarter | BLS period (d) | Transit depth |
-| ------: | -------------: | ------------: |
-|       0 |          3.520 |        0.901% |
-|       1 |          3.520 |        0.897% |
-|       2 |          3.520 |        0.676% |
-|       3 |          3.520 |        0.747% |
-|   **4** |      **3.520** |    **0.819%** |
-|       5 |          3.520 |        0.689% |
-|       6 |          3.520 |        0.688% |
-|       7 |          3.520 |        0.733% |
-|       8 |          3.520 |        0.897% |
-|       9 |          3.520 |        0.653% |
-|      10 |          3.520 |        0.704% |
-|      11 |          3.520 |        0.764% |
-|      12 |          3.520 |        0.874% |
-|      13 |          3.520 |        0.709% |
-|      14 |          3.520 |        0.887% |
-|      15 |          3.520 |        0.888% |
-|      16 |          3.520 |        0.898% |
-|      17 |          3.520 |        0.907% |
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-Throughout the different quarters, our orbital period stays the same at approximately 3.520 days; however, unlike the orbital periods, the transit depths vary from 0.653% to 0.907%, almost a 30% difference between the depths. Because the Kepler spacecraft rotated 90 degrees every quarter in order for its solar panels to keep facing towards the sun, Kepler-8 fell on different CCD detectors sequentially over a year cycle. This likely reflects the differences in observational/systematic noise and the sensitivity of the depth measurements of light-cruve processing. I chose Quarter 4 as the primary dataset for detailed analysis because it provided a clear transit signal while keeping the analysis focused on a single quarter. 
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-When I tried to stich all the quarters together, I had some difficulty in doing so; I'll come back to it later when I have the resources. 
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Quarter</th>
+      <th>F_in</th>
+      <th>F_out</th>
+      <th>Transit Depth (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0.99129</td>
+      <td>1.00000</td>
+      <td>0.872</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>0.99339</td>
+      <td>1.00000</td>
+      <td>0.661</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>0.99295</td>
+      <td>1.00000</td>
+      <td>0.704</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>0.99242</td>
+      <td>1.00001</td>
+      <td>0.758</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>5</td>
+      <td>0.99365</td>
+      <td>1.00000</td>
+      <td>0.635</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>6</td>
+      <td>0.99355</td>
+      <td>1.00000</td>
+      <td>0.645</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>7</td>
+      <td>0.99310</td>
+      <td>1.00000</td>
+      <td>0.690</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>8</td>
+      <td>0.99130</td>
+      <td>1.00000</td>
+      <td>0.870</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>9</td>
+      <td>0.99384</td>
+      <td>1.00000</td>
+      <td>0.616</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>10</td>
+      <td>0.99333</td>
+      <td>1.00000</td>
+      <td>0.667</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>11</td>
+      <td>0.99276</td>
+      <td>1.00000</td>
+      <td>0.724</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>12</td>
+      <td>0.99189</td>
+      <td>1.00000</td>
+      <td>0.811</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>13</td>
+      <td>0.99325</td>
+      <td>1.00000</td>
+      <td>0.675</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>14</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>15</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>16</td>
+      <td>0.99144</td>
+      <td>1.00000</td>
+      <td>0.856</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>17</td>
+      <td>0.99129</td>
+      <td>1.00000</td>
+      <td>0.871</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 
+Throughout the different quarters, our orbital period stays the same at approximately 3.520 days; however, unlike the orbital periods, the transit depths vary from 0.616% to 0.817%, almost a 30% difference between the depths (~28.05%)
+
+To find out why the transit depth varied so much between quarters, I reran the analysis in a separate cell, this time specifying long-cadence data (one measurement about every 30 minutes) when downloading each quarter. Before, I hadn't specified a cadence, so some quarters downloaded long-cadence data and others downloaded short-cadence data (one measurement every minute), which isn't available for every quarter. This mattered because flatten(window_length=401) measures its window in data points, not time. For long-cadence data, 401 points span about 8 days, much longer than the ~3.3-hour transit. For short-cadence data, they span only about 6.7 hours, so the flattening partly removed the transit and made it look shallower. Once every quarter used long-cadence data, the depths agreed closely, ranging from 0.857% to 0.873%, which is a 1.85% difference compared to the 28.05 earlier observed.
+
+I also refined the period search. My earlier BLS run on the combined quarters gave an orbital period of about 3.522 days, but my original period grid only tested values every 0.01 days, so BLS could only choose 3.52. Since I already knew the period was close to 3.52 days, I narrowed the search to 20,000 evenly spaced periods between 3.4 and 3.6 days (a step of about 0.00001 days), which let BLS find a period of about 3.5225 days. This made the folded transits line up more precisely, although the cadence fix is what removed most of the variation in depth.
+
+The adjustments on transit-depths can be seen in this table here:
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Quarter</th>
+      <th>F_in</th>
+      <th>F_out</th>
+      <th>Transit Depth (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>0</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0.99129</td>
+      <td>1.00000</td>
+      <td>0.871</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>0.99128</td>
+      <td>1.00001</td>
+      <td>0.873</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>0.99129</td>
+      <td>1.00000</td>
+      <td>0.872</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>0.99129</td>
+      <td>1.00000</td>
+      <td>0.871</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>5</td>
+      <td>0.99141</td>
+      <td>1.00000</td>
+      <td>0.859</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>6</td>
+      <td>0.99135</td>
+      <td>1.00000</td>
+      <td>0.865</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>7</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>8</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>9</td>
+      <td>0.99134</td>
+      <td>1.00000</td>
+      <td>0.866</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>10</td>
+      <td>0.99142</td>
+      <td>1.00000</td>
+      <td>0.859</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>11</td>
+      <td>0.99133</td>
+      <td>1.00000</td>
+      <td>0.867</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>12</td>
+      <td>0.99127</td>
+      <td>1.00000</td>
+      <td>0.873</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>13</td>
+      <td>0.99131</td>
+      <td>1.00000</td>
+      <td>0.869</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>14</td>
+      <td>0.99131</td>
+      <td>1.00000</td>
+      <td>0.869</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>15</td>
+      <td>0.99133</td>
+      <td>1.00000</td>
+      <td>0.867</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>16</td>
+      <td>0.99143</td>
+      <td>1.00000</td>
+      <td>0.857</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>17</td>
+      <td>0.99132</td>
+      <td>1.00000</td>
+      <td>0.868</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+Note: when creating these tables, the F_in & F_out had to be a float(). Lightkurve stores flux as astropy objects with units and masks, and when I tried to round these values or put them into a table, the code gave an error. Converting them to plain numbers fixed this.
+
+# Combining the Different Quarters & Using BATMAN
+
+To investigate the consistency of my results across different Kepler quarters, I combined the observations after processing each quarter separately. I removed invalid measurements and outliers, then detrended each quarter to reduce long-term brightness variations that could obscure the transit signal. I combined the processed light curves and folded the data using the previously recovered orbital period of approximately 3.52 days, aligning the transits across the observations. Finally, I binned the folded light curve to make the transit easier to visualize. This allowed me to examine the transit signal across a longer observational baseline rather than relying on Quarter 4 alone. 
+
+When stitching all the quarters together, the calculated depth came out to 0.868%, an average of all the quarters listed previously on the chart. However, I decided to use BLS's depth estimate, which was calculated at 0.839%, resulting in around a 3% error. This discrepancy can come from the fact that BLS models an exoplanet transit as a sharp, flat-bottomed rectangular box, assuming the star is uniformly bright across its entire disk and the transit drops to a constant minimum brightness. However, stars exhibit limb darkening (appearing brightest at the center and dimmer near the edges) in light curves. Because of this, a real transit is U-shaped rather than a perfect box shape; when BLS fits a flat bottom across the entire transit duration, it averages the shallow ingress/egress slopes with the deeper center, pulling the estimated depth slightly downward.
 
 
 
