@@ -4,11 +4,11 @@
 I analyzed KIC-6922244, a hot Jupiter exoplanet of the star Kepler-8b. It is roughly 3,434 years away from the constellation Lyra, and I used this object to detect planetary transits.
 
 ## Initial Light Curve
-To begin looking at whether or not this star had a transiting exoplanet, I first searched for the lightcurve, and I downloaded it, as well as removing NaNs (not a number values) and normalizing it. Normalizing the light curve is important, as it divides the values of a light curve by its median value. This scales the relative brightness data so that the median flux equals 1.0 (or percentage-based relative units), making it easier to analyze transit or variability signals, rather than having to look at large numbers. I held off on removing outliers for now since I want to get to that later and how it can significantly impact how a light curve can look if you aren't careful. 
+To begin looking at whether or not this star had a transiting exoplanet, I first searched for the light curve, and I downloaded it, as well as removing NaNs (not a number values) and normalizing it. Normalizing the light curve is important, as it divides the values of a light curve by its median value. This scales the relative brightness data so that the median flux equals 1.0 (or percentage-based relative units), making it easier to analyze transit or variability signals, rather than having to look at large numbers. I held off on removing outliers for now since I want to get to that later and how it can significantly impact how a light curve can look if you aren't careful. 
 
 I am also using the remove_outliers() function on the lightcurve in order to clean my data by removing things like telemetry glitches or harsh cosmic rays. "Sigma" defines the number of standard deviations a data point's absolute value of flux can be from the median before it is classified as an outlier and is deleted from the graph. Before I chose what value sigma could be, I used the initial light curve, and when I measured the noise, the main band of data (the stellar noise) had a total thickness from about 0.998 to 1.002. This means the standard deviation (σ) is roughly 0.001. As I measured the spikes, I noticed there were positive flare-like spikes shooting up to 1.010 and 1.012. I calculated the distance: a spike at 1.010 is 0.010 away from the center line (1.000). Divide that by the noise (0.010 / 0.001), and I got 10 sigma. Goal: I set sigma=8 or 9 since it is the sweet spot because it is just below the height of those huge cosmic ray or flare spikes (deleting them), but safely above the normal stellar noise band. Going below the values 8 or 9 makes it so that it slowly deletes points where the planet transits, as those points come to be seen as "outliers". Using a low sigma (e.g., sigma=3) will cause Lightkurve to treat the transit dip as "bad" data, deleting those points and completely erasing the planet's signal. In "data," you can see how a light curve will be impossible to read and try to find transits because it skews the data and prevents any viewings of a possibly independent threshold of a transit. It is important to choose the best sigma value to keep the integrity of a straight line.
 
-Alternatively, one can also use sigma_upper and sigma_lower, which split the sigma control into two independent thresholds. Sigma_upper will set the threshold for positive spikes pointing upwards (e.g., cosmic rays, stellar flares, etc.). Sigma_lower will set the threshold for negative spikes pointing downward (e.g., independent light curve eclipses). Ideally, it would be best practice to clean the top spikes aggressively, but keep the bottom transits. For now, I am going to use sigma=9, as it is giving me the cleanest results.I may come back to this later/test this separetly. 
+Alternatively, one can also use sigma_upper and sigma_lower, which split the sigma control into two independent thresholds. Sigma_upper will set the threshold for positive spikes pointing upwards (e.g., cosmic rays, stellar flares, etc.). Sigma_lower will set the threshold for negative spikes pointing downward (e.g., independent light curve eclipses). Ideally, it would be best practice to clean the top spikes aggressively, but keep the bottom transits. For now, I am going to use sigma=9, as it is giving me the cleanest results.I may come back to this later/test this separately. 
 
 Looking at the initial light curve, we can tell there is a pattern with the dips in the flux. However, right now it is difficult to determine the orbital period for the planet transiting Kepler-8b. There is still some digging that needs to be done for the light curves. 
 
@@ -22,7 +22,7 @@ The Lomb–Scargle method asks, “At what frequency does a sinusoidal model bes
 
 However, the box least squares method is also an algorithm that finds box-shaped features in a star's brightness over time. It tests multiple trial orbital periods, phase-folding the light curve over that period, and fitting a square-down "box" model to find periodic planetary transits. If a "trial" period (a period that is being tested by the BLS) can be matched with the true orbital period, the transit will produce a strong spike on the periodogram, which is why there is a huge peak at 3.5200 days (the period).
 
-So, the reason the BLS method is used rather than lomb-scargle as transiting exoplanets create a flat-bottomed, abrupt dip, and the BLS matches this geometric shape. The Lomb-Scargle periodogram looks for wave-like (also known as sinusoidal variations), which are better for finding variable stars. 
+So, the reason the BLS method is used rather than Lomb-Scargle is that transiting exoplanets create a flat-bottomed, abrupt dip, and the BLS matches this geometric shape. The Lomb-Scargle periodogram looks for wave-like (also known as sinusoidal variations), which are better for finding variable stars. 
 
 To conclude, that is why I am going to use the BLS method for the rest of the data that I will be analyzing.
 
@@ -52,7 +52,7 @@ But why should time_bin_size = 0.01? Why not a different number, and why is binn
 
 Going along with this, why is the window_length equal to 401? What would happen if I chose different window_length values? Is there a difference? To test this, I flattened the light curve using four different window_length values: 101, 201, 401, and 801. The window_length controls the timescale over which Lightkurve estimates the underlying trend in the light curve. Smaller windows allow the flattening filter to respond to shorter-term variations, while larger windows produce a smoother estimate that primarily follows longer-term variations.
 
-I then measured the transit depth for each flattened light curve using the same phase regions. Since I folded the light curve using the BLS-determined transit epoch, the center of the transit occurs at phase 0. I defined the central in-transit region as −0.02<phase<0.02 and the out-of-transit region as phase <−0.1 or phase>0.1. This intentional buffer zone between 0.02 and 0.1 (and -0.02 and -0.1) avoids the sloped edges of the transit (ingress and egress), where the planet is only partially covering the star. Measuring only the flat bottom and the flat baseline prevents skewing the brightness averages.The median flux in each region was used to estimate the typical in-transit and out-of-transit brightness. I then calculated the median flux within each region to obtain representative values for the in-transit and out-of-transit brightness by using the following equation: δ = = F out - F in/ F out. Depending on the value of the window length used, the transit depth changed. 
+I then measured the transit depth for each flattened light curve using the same phase regions. Since I folded the light curve using the BLS-determined transit epoch, the center of the transit occurs at phase 0. I defined the central in-transit region as −0.02<phase<0.02 and the out-of-transit region as phase <−0.1 or phase>0.1. This intentional buffer zone between 0.02 and 0.1 (and -0.02 and -0.1) avoids the sloped edges of the transit (ingress and egress), where the planet is only partially covering the star. Measuring only the flat bottom and the flat baseline prevents skewing the brightness averages. The median flux in each region was used to estimate the typical in-transit and out-of-transit brightness. I then calculated the median flux within each region to obtain representative values for the in-transit and out-of-transit brightness by using the following equation: δ = = F out - F in/ F out. Depending on the value of the window length used, the transit depth changed. 
 
 | Window length |  Transit depth |
 | --------------||--------------|
@@ -82,27 +82,13 @@ The radius ratio gives the size of KIC 6922244 relative to its host star, but it
 
 I can then calculate the percentage difference between the published value of exoplanet KIC-6922244 and the one that I calculated. This can be done by taking the absolute value of the planet_radius value I calculated and subtracting it from the published_planet_radius, dividing that by the published_planet_radius, and then multiplying it by 100. My estimated radius differed from the published value by approximately 1.021%. This relatively small difference suggests that the transit depth measured from the Quarter 4 Kepler data produced a planetary radius that is close to the published value. The remaining difference may be caused by uncertainties in the measured transit depth, the choice of flattening window, the definition of the in-transit and out-of-transit regions, the use of a single Kepler quarter, and uncertainty in the adopted stellar radius. 
 
-# Comparing different quarters and its affects on the transits
+# Comparing different quarters and their effects on the transits
 
-Up to this point, I have been using the fourth quarter, which is the fourth 90-day time segment that Kepler divided. In reality, Kepler-8 has a maximum of 18 quarters of data, which is approximately four years of observation. Each quarter can provide different data on the transit-depths, the ratio of the planet's radius (Rp) to the star's radius (R*), and etc. 
+Up to this point, I have been using the fourth quarter, which is the fourth 90-day time segment that Kepler divided. In reality, Kepler-8 has a maximum of 18 quarters of data, which is approximately four years of observation. Each quarter can provide different data on the transit depths, the ratio of the planet's radius (Rp) to the star's radius (R*), etc. 
 
-After calculating the transit depth and graphing each quarter in its own light kurve, I was able to collect the following data:
+After calculating the transit depth and graphing each quarter in its own light curve, I was able to collect the following data:
 
 
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -246,25 +232,12 @@ After calculating the transit depth and graphing each quarter in its own light k
 
 Throughout the different quarters, our orbital period stays the same at approximately 3.520 days; however, unlike the orbital periods, the transit depths vary from 0.616% to 0.817%, almost a 30% difference between the depths (~28.05%)
 
-To find out why the transit depth varied so much between quarters, I reran the analysis in a separate cell, this time specifying long-cadence data (one measurement about every 30 minutes) when downloading each quarter. Before, I hadn't specified a cadence, so some quarters downloaded long-cadence data and others downloaded short-cadence data (one measurement every minute), which isn't available for every quarter. This mattered because flatten(window_length=401) measures its window in data points, not time. For long-cadence data, 401 points span about 8 days, much longer than the ~3.3-hour transit. For short-cadence data, they span only about 6.7 hours, so the flattening partly removed the transit and made it look shallower. Once every quarter used long-cadence data, the depths agreed closely, ranging from 0.857% to 0.873%, which is a 1.85% difference compared to the 28.05 earlier observed.
+To find out why the transit depth varied so much between quarters, I reran the analysis in a separate cell, this time specifying long-cadence data (one measurement about every 30 minutes) when downloading each quarter. Before, I hadn't specified a cadence, so some quarters downloaded long-cadence data, and others downloaded short-cadence data (one measurement every minute), which isn't available for every quarter. This mattered because flatten(window_length=401) measures its window in data points, not time. For long-cadence data, 401 points span about 8 days, much longer than the ~3.3-hour transit. For short-cadence data, they span only about 6.7 hours, so the flattening partly removed the transit and made it look shallower. Once every quarter used long-cadence data, the depths agreed closely, ranging from 0.857% to 0.873%, which is a 1.85% difference compared to the 28.05 earlier observed.
 
 I also refined the period search. My earlier BLS run on the combined quarters gave an orbital period of about 3.522 days, but my original period grid only tested values every 0.01 days, so BLS could only choose 3.52. Since I already knew the period was close to 3.52 days, I narrowed the search to 20,000 evenly spaced periods between 3.4 and 3.6 days (a step of about 0.00001 days), which let BLS find a period of about 3.5225 days. This made the folded transits line up more precisely, although the cadence fix is what removed most of the variation in depth.
 
-The adjustments on transit-depths can be seen in this table here:
-<div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
+The adjustments to transit depths can be seen in this table here:
 
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
 <table border="1" class="dataframe">
   <thead>
     <tr style="text-align: right;">
@@ -412,7 +385,7 @@ Note: when creating these tables, the F_in & F_out had to be a float(). Lightkur
 
 To investigate the consistency of my results across different Kepler quarters, I combined the observations after processing each quarter separately. I removed invalid measurements and outliers, then detrended each quarter to reduce long-term brightness variations that could obscure the transit signal. I combined the processed light curves and folded the data using the previously recovered orbital period of approximately 3.52 days, aligning the transits across the observations. Finally, I binned the folded light curve to make the transit easier to visualize. This allowed me to examine the transit signal across a longer observational baseline rather than relying on Quarter 4 alone. 
 
-When stitching all the quarters together, the calculated depth came out to 0.868%, an average of all the quarters listed previously on the chart. However, I decided to use BLS's depth estimate, which was calculated at 0.839%, resulting in around a 3% error. This discrepancy can come from the fact that BLS models an exoplanet transit as a sharp, flat-bottomed rectangular box, assuming the star is uniformly bright across its entire disk and the transit drops to a constant minimum brightness. However, stars exhibit limb darkening (appearing brightest at the center and dimmer near the edges) in light curves. Because of this, a real transit is U-shaped rather than a perfect box shape; when BLS fits a flat bottom across the entire transit duration, it averages the shallow ingress/egress slopes with the deeper center, pulling the estimated depth slightly downward.
+When stitching all the quarters together, the calculated depth came out to 0.868%, an average of all the quarters listed previously on the chart. However, I decided to use BLS's depth estimate, which was calculated at 0.839%, resulting in around a 3% error. This discrepancy can come from the fact that BLS models an exoplanet transit as a sharp, flat-bottomed rectangular box, assuming the star is uniformly bright across its entire disk, and the transit drops to a constant minimum brightness. However, stars exhibit limb darkening (appearing brightest at the center and dimmer near the edges) in light curves. Because of this, a real transit is U-shaped rather than a perfect box shape; when BLS fits a flat bottom across the entire transit duration, it averages the shallow ingress/egress slopes with the deeper center, pulling the estimated depth slightly downward.
 
 
 
