@@ -12,6 +12,7 @@ The primary goals are to:
 - estimate the planet's radius
 - compare the results with published values
 - compare different quarters
+- use BATMAN for fast calculation of the exoplanet transit
 
 # Data
 
@@ -59,22 +60,30 @@ Rp/Rstar = 0.090
 
 This indicates that the radius of Kepler-8b is approximately 9% of the radius of its host star. Using a published stellar radius of 1.56 R☉, I estimated the physical radius of Kepler-8b to be approximately 1.405J R_J. The published radius of Kepler-8b is 1.419 R_J. My estimated radius differed from the published value by approximately 1.021%.
 
-When using different quarters of Kepler-8b, the orbital period reamined the same while the transit depth varied by around ~30% across 18 quarters. I decided to use quarter 4 due to its optimal data quality, as seen in the graph. 
+When using different quarters of Kepler-8b, the orbital period reamined the same while the transit depth varied by around ~30% across the 18 quarters. After specifying the use of long-cadence data and refining the period search, the transit depth average was 0.868% and only varied by ~2% across the 18 quarters. Overall, this analysis successfully reproduced the main transit properties of Kepler-8b using Kepler Quarter 4 observations and a simplified Lightkurve-based analysis.
 
-Overall, this analysis successfully reproduced the main transit properties of Kepler-8b using Kepler Quarter 4 observations and a simplified Lightkurve-based analysis.
+
 
 # Figures 
 
-![Kepler-8b Transit](figures/final_kepler8b_transit.png)
+![Kepler-8b Transit Quarter 4](./figures/LC_Kepler-8b_combined_quarters.png)
 
-**Figure 1.** Folded and binned light curve of Kepler-8b using a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth.
+**Figure 1.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph only represents quarter 4. 
+
+! [Kepler-8b Transit Combined Quarters](./figures/LC_Kepler-8b_combined_quarters.png)
+
+**Figure 1.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph represents all 18 quarters combined.
 
 # Limitations
 
-This analysis has several limitations. First, I used only Kepler Quarter 4 rather than the complete available Kepler dataset. Second, the measured transit depth depends on the choice of flattening window, as demonstrated by the window-length experiment. The choice of phase boundaries used to define the in-transit and out-of-transit regions may also affect the measured depth. In addition, Kepler's long-cadence observations provide limited time resolution compared with the actual duration of the transit. Finally, the planetary radius estimate depends directly on the adopted stellar radius, so uncertainty in the stellar parameters contributes to uncertainty in the planet-radius estimate.
+This analysis has several limitations. First, the measured transit depth depends on the choice of flattening window, as demonstrated by the window-length experiment. The choice of phase boundaries used to define the in-transit and out-of-transit regions may also affect the measured depth. In addition, Kepler's long-cadence observations provide limited time resolution compared with the actual duration of the transit. Finally, the planetary radius estimate depends directly on the adopted stellar radius, so uncertainty in the stellar parameters contributes to uncertainty in the planet-radius estimate.
 
 # Data & acknowledgments
 This project makes use of data and services provided by the NASA Exoplanet Archive, operated by the California Institute of Technology under contract with NASA's Exoplanet Exploration Program. Kepler data were obtained from the Mikulski Archive for Space Telescopes (MAST).
+
+Jenkins, J. M., Borucki, W. J., Koch, D. G., et al. 2010, "Discovery and Rossiter-McLaughlin Effect of Exoplanet Kepler-8b," *The Astrophysical Journal*, 724, 1108. https://arxiv.org/abs/1001.0416
+
+Kreidberg, L. 2015, "batman: BAsic Transit Model cAlculatioN in Python," *Publications of the Astronomical Society of the Pacific*, 127, 1161. https://arxiv.org/abs/1507.08285
 
 # Software
 

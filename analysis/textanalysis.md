@@ -72,15 +72,23 @@ So, I selected a window_length of 401 as a compromise between the smaller and la
 
 # Calculating Rp/Rstar
 
-After folding and flattening the light curve, I can use the equation Rp/R* = √δ, where the ratio of the planet's radius (Rp) to the star's radius (R*) equals the square root of the transit depth (δ), the fraction of starlight lost when the planet blocks part of the star's disk. This equation lets me estimate the relative size of Kepler-8b compared to its host star, KIC 6922244.
+After flattening and folding the light curve, I estimated the size of the planet relative to its star using the relationship
 
-Using this relationship, I found a radius ratio (Rp/R*) of 0.090, meaning KIC 6922244's radius is about 9.0% of its host star's radius. This value connects directly back to the transit depth: since Rp/R* = √δ, squaring the radius ratio gives back the depth, 0.090² = 0.0081, or 0.81%. In other words, a radius ratio of 0.090 corresponds to a transit depth of about 0.81%, meaning KIC 6922244 blocks roughly 0.8% of its host star's light during each transit.
+Rp/R★ = √δ
+
+where Rp is the planet's radius, R★ is the star's radius, and δ is the transit depth, the fraction of starlight blocked when the planet passes in front of the star. This works because the depth is approximately the fraction of the star's disk covered by the planet's disk, and the area of each disk is proportional to its radius squared.
+
+Using a flattening window of 401 points, I measured F_in = 0.99182 and F_out = 1.00001, giving a transit depth of 0.819% (δ = 0.00819). Taking the square root gave a radius ratio of Rp/R★ = 0.090, meaning the radius of Kepler-8b is about 9.0% of the radius of its host star, KIC 6922244 (Kepler-8). As a check, squaring the unrounded ratio (0.0905) returns the depth, about 0.82%. In other words, Kepler-8b blocks about 0.82% of its star's light during each transit.
 
 # Calculating Planet Radius
 
-The radius ratio gives the size of KIC 6922244 relative to its host star, but it does not give the planet's physical radius by itself. To estimate the planet's actual radius, I need the published radius of the host star, Kepler-8.
+The radius ratio gives the size of Kepler-8b relative to its host star, but it does not give the planet's physical radius by itself. To find the planet's actual radius, I multiplied the radius ratio by the radius of Kepler-8, 1.486 R☉ (Jenkins et al. 2010), and converted from solar radii to Jupiter radii using 1 R☉ ≈ 9.731 RJ (based on Jupiter's equatorial radius). This gave a planet radius of 1.308 RJ. I used the stellar radius from the same paper as the published planet radius so that both values were based on the same assumptions about the star.
 
-I can then calculate the percentage difference between the published value of exoplanet KIC-6922244 and the one that I calculated. This can be done by taking the absolute value of the planet_radius value I calculated and subtracting it from the published_planet_radius, dividing that by the published_planet_radius, and then multiplying it by 100. My estimated radius differed from the published value by approximately 1.021%. This relatively small difference suggests that the transit depth measured from the Quarter 4 Kepler data produced a planetary radius that is close to the published value. The remaining difference may be caused by uncertainties in the measured transit depth, the choice of flattening window, the definition of the in-transit and out-of-transit regions, the use of a single Kepler quarter, and uncertainty in the adopted stellar radius. 
+I then compared my result to the published radius of Kepler-8b, 1.419 RJ (Jenkins et al. 2010), using the percent difference:
+
+percent difference = |calculated radius − published radius| / published radius × 100
+
+My estimated radius was smaller than the published value by about 7.791%. Part of this difference comes from the simple relationship Rp/R★ = √δ, which assumes the star is equally bright across its whole disk. In reality, stars are dimmer near their edges (limb darkening), and Kepler-8b does not cross the center of its star; its impact parameter is about 0.72, so it passes closer to the dimmer edge. Because the planet blocks a dimmer part of the star, the transit is shallower than (Rp/R★)², so √δ underestimates the planet's radius. Other sources of difference include uncertainty in my measured transit depth, the choice of flattening window, the definitions of the in-transit and out-of-transit regions, the use of a single Kepler quarter (Quarter 4), and uncertainty in the stellar radius.
 
 # Comparing different quarters and their effects on the transits
 
@@ -381,12 +389,17 @@ The adjustments to transit depths can be seen in this table here:
 
 Note: when creating these tables, the F_in & F_out had to be a float(). Lightkurve stores flux as astropy objects with units and masks, and when I tried to round these values or put them into a table, the code gave an error. Converting them to plain numbers fixed this.
 
-# Combining the Different Quarters & Using BATMAN
+# Combining the Different Quarters
 
 To investigate the consistency of my results across different Kepler quarters, I combined the observations after processing each quarter separately. I removed invalid measurements and outliers, then detrended each quarter to reduce long-term brightness variations that could obscure the transit signal. I combined the processed light curves and folded the data using the previously recovered orbital period of approximately 3.52 days, aligning the transits across the observations. Finally, I binned the folded light curve to make the transit easier to visualize. This allowed me to examine the transit signal across a longer observational baseline rather than relying on Quarter 4 alone. 
 
 When stitching all the quarters together, the calculated depth came out to 0.868%, an average of all the quarters listed previously on the chart. However, I decided to use BLS's depth estimate, which was calculated at 0.839%, resulting in around a 3% error. This discrepancy can come from the fact that BLS models an exoplanet transit as a sharp, flat-bottomed rectangular box, assuming the star is uniformly bright across its entire disk, and the transit drops to a constant minimum brightness. However, stars exhibit limb darkening (appearing brightest at the center and dimmer near the edges) in light curves. Because of this, a real transit is U-shaped rather than a perfect box shape; when BLS fits a flat bottom across the entire transit duration, it averages the shallow ingress/egress slopes with the deeper center, pulling the estimated depth slightly downward.
 
+# Modeling the Transit with batman
+
+So far, I estimated the transit depth by comparing the median flux inside and outside the transit, and I estimated the planet's size using Rp/R★ = √δ. Both methods treat the transit as a simple drop in brightness and assume the star is equally bright across its whole disk. As I mentioned earlier, stars are dimmer near their edges (limb darkening), so a real transit has a curved, U-shaped bottom, and the depth depends on which part of the star the planet crosses.
+
+To account for this, I used the Python package batman (Kreidberg 2015) to generate a physical transit model. I used the published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of Rp/R★ = 0.09809, a scaled semi-major axis of a/R★ = 6.97, an inclination of 84.07°, and a circular orbit. 
 
 
 
