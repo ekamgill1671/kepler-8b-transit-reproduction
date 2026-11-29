@@ -20,7 +20,7 @@ Kepler target: KIC 6922244
 
 Mission: Kepler
 
-Quarter: 4 (initally)
+Quarter: 4 (initially)
 
 Cadence: Long cadence
 
@@ -60,19 +60,19 @@ Rp/Rstar = 0.090
 
 This indicates that the radius of Kepler-8b is approximately 9% of the radius of its host star. Using a published stellar radius of 1.56 R☉, I estimated the physical radius of Kepler-8b to be approximately 1.405J R_J. The published radius of Kepler-8b is 1.419 R_J. My estimated radius differed from the published value by approximately 1.021%.
 
-When using different quarters of Kepler-8b, the orbital period reamined the same while the transit depth varied by around ~30% across the 18 quarters. After specifying the use of long-cadence data and refining the period search, the transit depth average was 0.868% and only varied by ~2% across the 18 quarters. Overall, this analysis successfully reproduced the main transit properties of Kepler-8b using Kepler Quarter 4 observations and a simplified Lightkurve-based analysis.
+When using different quarters of Kepler-8b, the orbital period remained the same while the transit depth varied by around ~30% across the 18 quarters. After specifying the use of long-cadence data and refining the period search, the transit depth average was 0.868% and only varied by ~2% across the 18 quarters. Overall, this analysis successfully reproduced the main transit properties of Kepler-8b using Kepler Quarter 4 observations and a simplified Lightkurve-based analysis.
 
 
 
 # Figures 
 
-![Kepler-8b Transit Quarter 4](./figures/LC_Kepler-8b_combined_quarters.png)
+![Kepler-8b Transit Quarter 4](./figures/LC_Kepler-8b_final.png)
 
 **Figure 1.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph only represents quarter 4. 
 
-! [Kepler-8b Transit Combined Quarters](./figures/LC_Kepler-8b_combined_quarters.png)
+![Kepler-8b Transit Combined Quarters](./figures/LC_Kepler-8b_combined_quarters.png)
 
-**Figure 1.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph represents all 18 quarters combined.
+**Figure 2.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph represents all 18 quarters combined.
 
 # Limitations
 
@@ -90,6 +90,6 @@ Kreidberg, L. 2015, "batman: BAsic Transit Model cAlculatioN in Python," *Public
 - Python
 - NumPy
 - Matplotlib
-- Jupyter notebook
+- Jupyter Notebook
 - Lightkurve
 - Astropy
