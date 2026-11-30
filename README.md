@@ -79,7 +79,6 @@ Comparing quarters: At first, the depth varied by about 30% between quarters. Th
 | `LC_diff_windowlengths/` | Transit with flattening windows of 101, 201, 401, and 801 points |
 | `LC_diff_timebinsizes/` | Transit with bin sizes from 0.0001 to 1.0 days |
 | `LC_diff_quarters/` | Each quarter before (`heavy_variations`) and after (`minimal_variations`) the cadence fix |
-Use code with caution.
 
 
 # Limitations
