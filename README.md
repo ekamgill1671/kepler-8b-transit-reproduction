@@ -28,6 +28,23 @@ Data source: MAST
 
 The light curve was downloaded using the Python package Lightkurve.
 
+# How to Reproduce 
+
+```bash
+git clone https://github.com/ekamgill1671/kepler-8b-transit-reproduction.git
+cd kepler-8b-transit-reproduction
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+jupyter notebook analysis/
+```
+
+Open the notebook in `analysis/` and run all cells. Figures are saved to `figures/`.
+(Edit the notebook name above if it differs.)
+
+# License
+
+MIT. See [LICENSE](LICENSE).
+
 # Methods
 
 I used Kepler Quarter 4 long-cadence observations of KIC 6922244, the host star of Kepler-8b, and analyzed the data using Python and Lightkurve.
