@@ -101,67 +101,79 @@ My radius was smaller than the published value by about 7.8%. Part of this diffe
 
 ## Comparing Quarters
 
-Up to this point, I used Quarter 4. Kepler observed in roughly 90-day blocks called quarters, rotating the spacecraft between each one. Kepler-8 was observed in 18 quarters (Quarters 0–17), about four years in total. Quarter 0 lasted only ~10 days and Quarter 17 about a month, so those two contain fewer transits.
+Up to this point, I had used Quarter 4 for most of my analysis. Kepler observed stars in roughly 90-day blocks called quarters, rotating the spacecraft between each one. Kepler-8 was observed in 18 quarters (Quarters 0–17), covering about four years. Quarter 0 lasted only about 10 days and Quarter 17 about a month, so these two quarters contain fewer transits than the others.
 
-I measured the depth in each quarter separately. In these per-quarter measurements, I defined the in-transit region as |t| < 0.05 days and the out-of-transit region as |t| > 0.15 days from mid-transit. F_out was 1.00000–1.00001 in every quarter.
+I wanted to check whether my transit depth measurements were consistent across all the quarters. I downloaded and processed each quarter separately, then measured its transit depth using the same method. I defined the in-transit region as |t| < 0.05 days and the out-of-transit region as |t| > 0.15 days from the transit midpoint. The out-of-transit flux, \(F_{\text{out}}\), was between 1.00000 and 1.00001 in every quarter.
 
-| Quarter | F_in (before fix) | Depth (before fix) | F_in (after fix) | Depth (after fix) |
-| --- | --- | --- | --- | --- |
-| 0 | 0.99134 | 0.866% | 0.99134 | 0.866% |
-| 1 | 0.99129 | 0.872% | 0.99129 | 0.871% |
-| 2 | 0.99339 | 0.661% | 0.99128 | 0.873% |
-| 3 | 0.99295 | 0.704% | 0.99129 | 0.872% |
-| 4 | 0.99242 | 0.758% | 0.99129 | 0.871% |
-| 5 | 0.99365 | 0.635% | 0.99141 | 0.859% |
-| 6 | 0.99355 | 0.645% | 0.99135 | 0.865% |
-| 7 | 0.99310 | 0.690% | 0.99134 | 0.866% |
-| 8 | 0.99130 | 0.870% | 0.99134 | 0.866% |
-| 9 | 0.99384 | 0.616% | 0.99134 | 0.866% |
-| 10 | 0.99333 | 0.667% | 0.99142 | 0.859% |
-| 11 | 0.99276 | 0.724% | 0.99133 | 0.867% |
-| 12 | 0.99189 | 0.811% | 0.99127 | 0.873% |
-| 13 | 0.99325 | 0.675% | 0.99131 | 0.869% |
-| 14 | 0.99134 | 0.866% | 0.99131 | 0.869% |
-| 15 | 0.99134 | 0.866% | 0.99133 | 0.867% |
-| 16 | 0.99144 | 0.856% | 0.99143 | 0.857% |
-| 17 | 0.99129 | 0.871% | 0.99132 | 0.868% |
+| **Quarter** | **F_in (before fix)** | **Depth (before fix)** | **F_in (after fix)** | **Depth (after fix)** |
+| ----------- | --------------------- | ---------------------- | -------------------- | --------------------- |
+| 0           | 0.99134               | 0.866%                 | 0.99134              | 0.866%                |
+| 1           | 0.99129               | 0.872%                 | 0.99129              | 0.871%                |
+| 2           | 0.99339               | 0.661%                 | 0.99128              | 0.873%                |
+| 3           | 0.99295               | 0.704%                 | 0.99129              | 0.872%                |
+| 4           | 0.99242               | 0.758%                 | 0.99129              | 0.871%                |
+| 5           | 0.99365               | 0.635%                 | 0.99141              | 0.859%                |
+| 6           | 0.99355               | 0.645%                 | 0.99135              | 0.865%                |
+| 7           | 0.99310               | 0.690%                 | 0.99134              | 0.866%                |
+| 8           | 0.99130               | 0.870%                 | 0.99134              | 0.866%                |
+| 9           | 0.99384               | 0.616%                 | 0.99134              | 0.866%                |
+| 10          | 0.99333               | 0.667%                 | 0.99142              | 0.859%                |
+| 11          | 0.99276               | 0.724%                 | 0.99133              | 0.867%                |
+| 12          | 0.99189               | 0.811%                 | 0.99127              | 0.873%                |
+| 13          | 0.99325               | 0.675%                 | 0.99131              | 0.869%                |
+| 14          | 0.99134               | 0.866%                 | 0.99131              | 0.869%                |
+| 15          | 0.99134               | 0.866%                 | 0.99133              | 0.867%                |
+| 16          | 0.99144               | 0.856%                 | 0.99143              | 0.857%                |
+| 17          | 0.99129               | 0.871%                 | 0.99132              | 0.868%                |
 
-Before the fix, the orbital period stayed at about 3.520 days in every quarter, but the depths ranged from 0.616% to 0.872%, a difference of about 29%.
+Before correcting the issue, the orbital period stayed around 3.520 days in every quarter, but the measured transit depths ranged from 0.616% to 0.872%. This was a relative difference of about 29%, which was much larger than I expected for measurements of the same planet. Since the period was consistent but the depth measurements varied considerably, I investigated whether the difference came from how I was processing the light curves.
 
-To find the cause, I reran the analysis with long-cadence data (one measurement about every 30 minutes) specified for every quarter. Before, I had not specified a cadence, so some quarters downloaded long-cadence data and others downloaded short-cadence data (one measurement every minute), which is not available for every quarter. This mattered because `flatten(window_length=401)` measures its window in data points, not time. For long-cadence data, 401 points span about 8 days, much longer than the ~3.3-hour transit. For short-cadence data, they span only about 6.7 hours, so flattening partly removed the transit and made it look shallower. Once every quarter used long-cadence data, the depths agreed closely, ranging from 0.857% to 0.873% (a difference of about 1.8%), with a mean of 0.867%.
+I found that I had not specified the data cadence when downloading the light curves. Kepler provides long-cadence measurements, taken about every 30 minutes, and short-cadence measurements, taken about every minute. As a result, some quarters were downloaded using long-cadence data while others used short-cadence data.
 
-I also refined the period search. My original period grid tested values every 0.01 days, so BLS could only choose 3.520 days. My earlier BLS run on the combined quarters gave a period of about 3.522 days, so I narrowed the search to 20,000 evenly spaced periods between 3.4 and 3.6 days (a step of about 0.00001 days). This let BLS find a period of about 3.5225 days and made the folded transits line up more precisely, although the cadence fix removed most of the variation in depth.
+This caused a problem with my flattening step. I used `flatten(window_length=401)` to remove long-term changes in stellar brightness and instrumental trends. However, the window length is measured in data points, not in units of time. For long-cadence data, 401 points span about 8 days. For short-cadence data, the same number of points spans only about 6.7 hours.
 
-Note: when building these tables, I converted F_in and F_out with `float()`. Lightkurve stores flux as Astropy objects with units and masks, and rounding them or putting them into a table caused errors. Converting them to plain numbers fixed this.
+Kepler-8b's transit lasts approximately 3.3 hours. This meant that the flattening window for short-cadence data was only about twice as long as the transit itself. Because the flattening algorithm uses a rolling window to estimate the baseline brightness, a window this short could partially remove the transit signal along with the longer-term variations. This made the transits appear shallower and caused me to underestimate their depths. The same window length did not have this effect to the same extent in long-cadence data because its window covered a much longer period of time.
+
+To fix this, I specified long-cadence data when downloading every quarter and reran the analysis. This made the time span of the flattening window consistent across all the quarters. After the correction, the measured depths ranged from 0.857% to 0.873%, a relative difference of about 1.8%, with a mean of 0.867%. The much smaller variation showed that the original differences were largely caused by inconsistent data cadence and its effect on flattening, rather than actual changes in the planet's transit depth.
+
+I also refined the orbital period search. My original period grid was too coarse to identify the period precisely. I narrowed the search to 20,000 evenly spaced periods between 3.4 and 3.6 days, giving a spacing of approximately 0.00001 days. This allowed BLS to identify a period of about 3.5225 days, much closer to the published value of 3.52254 days. With this more precise period, the folded transits lined up more accurately across the quarters.
+
+One small implementation detail: when building the quarter comparison table, I converted \(F_{\text{in}}\) and \(F_{\text{out}}\) to plain numbers using `float()`. Lightkurve stores flux measurements as Astropy objects with units and masks, which caused errors when I tried to round them or insert them directly into the table. Converting them to regular floating-point values resolved the issue.
 
 ## Combining the Quarters
 
-To check my results over a longer baseline, I combined all the quarters. I removed invalid measurements and outliers and flattened each quarter separately, then stitched the processed light curves together. I folded the combined light curve on the orbital period and binned it to make the transit easier to see. This used about four years of data instead of Quarter 4 alone.
+After checking the individual quarters, I combined them to see how the transit looked over the full four-year observation period. I removed invalid measurements and outliers, flattened each quarter separately, and then stitched the processed light curves together. I folded the combined light curve using the refined orbital period and binned the data to make the transit easier to see.
 
-For the stitched light curve, my median-based depth was 0.868%, which agrees with the average of the individual quarters. I compared this with the BLS depth estimate of 0.839%, a difference of about 3%. The difference comes from how BLS models a transit: as a flat-bottomed box, as if the star were equally bright across its whole disk and the flux dropped to one constant level. Because of limb darkening, a real transit is U-shaped instead. When BLS fits a flat box across the whole transit, it averages the shallower edges of the transit with the deeper center, which pulls its depth estimate down. My median method only measures the deepest part, so it gives a larger value.
+For the combined light curve, my median-based transit depth was 0.868%, which agrees closely with the mean depth of 0.867% from the individual quarters. I also compared this with the BLS depth estimate of 0.839%, a difference of about 3%.
+
+The difference comes from how the two methods measure the transit. BLS models a transit as a flat-bottomed box, with a constant decrease in brightness throughout the transit. A real transit is not perfectly flat because of limb darkening: the center of the star is brighter than its edges. This produces a curved, U-shaped transit in which the flux decreases more near the center than during ingress and egress. When BLS fits a flat box across the entire transit, it averages the shallower edges with the deeper center, producing a smaller depth estimate. My median-based method measures the deepest part of the transit, so it produces a slightly larger value.
 
 ## Modeling the Transit with batman
 
-So far, I estimated the depth by comparing median fluxes inside and outside the transit, and I estimated the planet's size with Rp/R★ = √δ. Both methods treat the transit as a simple drop in brightness and assume the star is equally bright across its disk. As discussed above, limb darkening gives a real transit a curved, U-shaped bottom, and the depth depends on which part of the star the planet crosses.
+So far, I had estimated the transit depth by comparing the median flux inside and outside the transit. I also estimated the planet's size using \(R_p/R_\star = \sqrt{\delta}\). However, this equation assumes that the star has uniform brightness across its disk. Real stars are dimmer near their edges, an effect called limb darkening. This changes the shape of the transit and means that a simple depth measurement does not fully describe the transit.
 
-To account for this, I used the Python package batman (Kreidberg 2015) to generate a physical transit model. I used the published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of Rp/R★ = 0.09809, a scaled semi-major axis (orbital distance divided by the star's radius) of a/R★ = 6.97, an inclination of 84.07°, and a circular orbit. Because Kepler's long-cadence data averages each measurement over 29.4 minutes, I set the model to average over the same exposure time so it could be compared fairly with the data. With the Python Package batman, one can use different types of limb-darknening models affect the shape of an exoplanet transit light curve. 
+To account for this, I used the Python package `batman` (Kreidberg 2015) to generate a physical transit model. I used published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of \(R_p/R_\star = 0.09809\), a scaled semi-major axis of \(a/R_\star = 6.97\), an inclination of 84.07°, and a circular orbit.
+
+Kepler's long-cadence measurements average the star's brightness over an exposure time of approximately 29.4 minutes. Because the brightness can change during that exposure as the planet moves across the star, I configured the model to account for the same exposure time. This makes the modeled light curve more directly comparable to the observed Kepler data.
+
+BATMAN also allows different limb-darkening laws to be used when generating a transit model. I used this feature to compare how different assumptions about the star's brightness distribution affect the shape of the modeled transit.
 
 ## Comparing Limb-Darkening Laws
 
-I also tested how different limb-darkening laws affect the shape of the modeled transit. BATMAN supports several ways of describing how the star's brightness decreases from its center toward its edge. I compared four laws: uniform, linear, quadratic, and nonlinear. The uniform law assumes the star has equal brightness across its entire disk, while the other three use coefficients to describe the decrease in brightness toward the edge.
+I tested four limb-darkening laws: uniform, linear, quadratic, and nonlinear. These laws describe how the star's brightness decreases from its center toward its edge. The uniform law assumes equal brightness across the entire stellar disk, while the other laws use coefficients to describe the change in brightness toward the edge.
 
 For each law, I assigned a set of limb-darkening coefficients and generated a transit model using the same orbital parameters. I then compared each model with the observed, folded Kepler-8b light curve using root mean square error (RMSE). RMSE measures the average size of the differences between the observed and modeled flux, so a lower value indicates a closer match.
 
-| Limb-Darkening Law | RMSE |
-| --- | --- |
-| Uniform | 0.000633 |
-| Linear | 0.000554 |
-| Quadratic | 0.000545 |
-| Nonlinear | 0.000500 |
+| **Limb-Darkening Law** | **RMSE** |
+| ---------------------- | -------- |
+| Uniform                | 0.000633 |
+| Linear                 | 0.000554 |
+| Quadratic              | 0.000545 |
+| Nonlinear              | 0.000500 |
 
-The nonlinear law produced the lowest RMSE (0.000500), followed by the quadratic law (0.000545), linear law (0.000554), and uniform law (0.000633). This suggests that the nonlinear model reproduced the observed transit more closely among the four models tested. The uniform law had the highest error, which supports the importance of accounting for the decrease in stellar brightness toward the edge of the star.
+The nonlinear law produced the lowest RMSE (0.000500), followed by the quadratic law (0.000545), linear law (0.000554), and uniform law (0.000633). Among the four models I tested, the nonlinear law reproduced the observed transit most closely. The uniform law had the highest error, which is consistent with the importance of accounting for limb darkening when modeling an exoplanet transit.
 
-However, the coefficients for each law were assigned rather than fitted to the observed data. This means the comparison only shows how well these particular coefficient values reproduced the light curve, not how well each law could perform with optimized coefficients. The nonlinear law also has four coefficients, compared with two for the quadratic law and one for the linear law, giving it more flexibility. A more complex model may produce a lower RMSE simply because it has more adjustable parameters.
+However, the coefficients for each law were assigned rather than fitted to the observed data. This means the comparison only shows how well these particular coefficient values reproduced the light curve, not how well each law could perform with optimized coefficients. The nonlinear law also has four coefficients, compared with two for the quadratic law and one for the linear law, giving it more flexibility. A more complex model can produce a lower RMSE simply because it has more parameters. In the future, I could optimize the coefficients for each law and compare the results to determine whether the nonlinear model still provides the best fit.
 
 ## References
 
