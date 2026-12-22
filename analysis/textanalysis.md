@@ -144,8 +144,24 @@ For the stitched light curve, my median-based depth was 0.868%, which agrees wit
 
 So far, I estimated the depth by comparing median fluxes inside and outside the transit, and I estimated the planet's size with Rp/R★ = √δ. Both methods treat the transit as a simple drop in brightness and assume the star is equally bright across its disk. As discussed above, limb darkening gives a real transit a curved, U-shaped bottom, and the depth depends on which part of the star the planet crosses.
 
-To account for this, I used the Python package batman (Kreidberg 2015) to generate a physical transit model. I used the published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of Rp/R★ = 0.09809, a scaled semi-major axis (orbital distance divided by the star's radius) of a/R★ = 6.97, an inclination of 84.07°, and a circular orbit. I used a quadratic limb-darkening law with approximate coefficients (u1 = 0.32, u2 = 0.29) for a star with a temperature of about 6200 K. Because Kepler's long-cadence data averages each measurement over 29.4 minutes, I set the model to average over the same exposure time so it could be compared fairly with the data. With the Python Package batman, one can use different types of limb-darknening models affect the shape of an exoplanet transit light curve. 
+To account for this, I used the Python package batman (Kreidberg 2015) to generate a physical transit model. I used the published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of Rp/R★ = 0.09809, a scaled semi-major axis (orbital distance divided by the star's radius) of a/R★ = 6.97, an inclination of 84.07°, and a circular orbit. Because Kepler's long-cadence data averages each measurement over 29.4 minutes, I set the model to average over the same exposure time so it could be compared fairly with the data. With the Python Package batman, one can use different types of limb-darknening models affect the shape of an exoplanet transit light curve. 
 
+## Comparing Limb-Darkening Laws
+
+I also tested how different limb-darkening laws affect the shape of the modeled transit. BATMAN supports several ways of describing how the star's brightness decreases from its center toward its edge. I compared four laws: uniform, linear, quadratic, and nonlinear. The uniform law assumes the star has equal brightness across its entire disk, while the other three use coefficients to describe the decrease in brightness toward the edge.
+
+For each law, I assigned a set of limb-darkening coefficients and generated a transit model using the same orbital parameters. I then compared each model with the observed, folded Kepler-8b light curve using root mean square error (RMSE). RMSE measures the average size of the differences between the observed and modeled flux, so a lower value indicates a closer match.
+
+| Limb-Darkening Law | RMSE |
+| --- | --- |
+| Uniform | 0.000633 |
+| Linear | 0.000554 |
+| Quadratic | 0.000545 |
+| Nonlinear | 0.000500 |
+
+The nonlinear law produced the lowest RMSE (0.000500), followed by the quadratic law (0.000545), linear law (0.000554), and uniform law (0.000633). This suggests that the nonlinear model reproduced the observed transit more closely among the four models tested. The uniform law had the highest error, which supports the importance of accounting for the decrease in stellar brightness toward the edge of the star.
+
+However, the coefficients for each law were assigned rather than fitted to the observed data. This means the comparison only shows how well these particular coefficient values reproduced the light curve, not how well each law could perform with optimized coefficients. The nonlinear law also has four coefficients, compared with two for the quadratic law and one for the linear law, giving it more flexibility. A more complex model may produce a lower RMSE simply because it has more adjustable parameters.
 
 ## References
 
