@@ -71,11 +71,11 @@ Overall, this project demonstrates how transit photometry can be used to recover
 
 # Figures 
 
-![Kepler-8b Transit Quarter 4](./figures/LC_Kepler-8b_final.png)
+![Kepler-8b Transit Quarter 4](./data/figures/LC_Kepler-8b_final.png)
 
 **Figure 1.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph only represents quarter 4. 
 
-![Kepler-8b Transit Combined Quarters](./figures/LC_Kepler-8b_combined_quarters.png)
+![Kepler-8b Transit Combined Quarters](./data/figures/LC_Kepler-8b_combined_quarters.png)
 
 **Figure 2.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph combines all 18 quarters.
 
