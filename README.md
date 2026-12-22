@@ -39,11 +39,6 @@ jupyter notebook analysis/
 ```
 
 Open the notebook in `analysis/` and run all cells. Figures are saved to `figures/`.
-(Edit the notebook name above if it differs.)
-
-# License
-
-MIT. See [LICENSE](LICENSE).
 
 # Methods
 
@@ -66,17 +61,13 @@ The analysis followed these steps:
 
 # Results
 
-Using a Box-Least Squares periodogram, I recovered an orbital period of approximately 3.520 days for KIC 6922244. This is close to the published orbital period of approximately 3.523 days.
+This project used Kepler photometric observations and the Lightkurve Python package to investigate the transit properties of Kepler-8b.
 
-Orbital period: BLS recovered a period of 3.520 days. The original period grid only tested values every 0.01 days, so it could not land on the true period. Refining the grid to 20,000 values between 3.4 and 3.6 days gave 3.5225 days, matching the published 3.52254 days.
+The BLS analysis recovered an orbital period of approximately 3.5225 days, closely matching the published orbital period. The initial Quarter 4 analysis measured a transit depth of 0.819% and estimated a planet-to-star radius ratio of approximately 0.090.
 
-Transit depth: With a 401-point flattening window, Quarter 4 gave F_in = 0.99182 and F_out = 1.00001, a depth of 0.819%.
+Extending the analysis across 18 Kepler quarters revealed that inconsistent cadence selection contributed to variations in the measured transit depths. After consistently selecting long-cadence observations, the depths agreed to within approximately 2%.
 
-Planet size: The depth gives Rp/R★ = √0.00819 ≈ 0.090, so the planet's radius is about 9% of its star's. Using the stellar radius of 1.486 R☉ from Jenkins et al. (2010) and 1 R☉ ≈ 9.731 R_J, the planet's radius is 1.308 R_J, about 7.8% smaller than the published 1.419 R_J.
-
-Comparing quarters: At first, the depth varied by about 30% between quarters. The cause was mixed cadences: without specifying a cadence, some quarters downloaded 1-minute short-cadence data instead of 30-minute long-cadence data. The flattening window is counted in data points, so for short-cadence data 401 points cover only ~6.7 hours, which partly flattened away the ~3.3-hour transit. After forcing long cadence for every quarter, the depths agreed to within about 2% (0.857–0.873%).
-
-
+Overall, this project demonstrates how transit photometry can be used to recover basic exoplanet properties and how data processing decisions can influence astronomical measurements.
 
 # Figures 
 
@@ -96,7 +87,7 @@ Comparing quarters: At first, the depth varied by about 30% between quarters. Th
 | `LC_diff_windowlengths/` | Transit with flattening windows of 101, 201, 401, and 801 points |
 | `LC_diff_timebinsizes/` | Transit with bin sizes from 0.0001 to 1.0 days |
 | `LC_diff_quarters/` | Each quarter before (`heavy_variations`) and after (`minimal_variations`) the cadence fix |
-| `LC_BATMAN/` | Transits made using BATMAN package |
+| `LC_BATMAN/` | Theoretical transit models generated using BATMAN |
 
 
 # Limitations
@@ -121,7 +112,13 @@ Lightkurve Collaboration 2018, "Lightkurve: Kepler and TESS time series analysis
 
 - Python
 - NumPy
+- Pandas
 - Matplotlib
-- Jupyter Notebook
 - Lightkurve
 - Astropy
+- BATMAN
+- Jupyter Notebook
+
+# License
+
+MIT. See [LICENSE](LICENSE).
