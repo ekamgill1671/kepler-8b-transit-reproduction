@@ -86,7 +86,7 @@ Comparing quarters: At first, the depth varied by about 30% between quarters. Th
 
 ![Kepler-8b Transit Combined Quarters](./figures/LC_Kepler-8b_combined_quarters.png)
 
-**Figure 2.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph represents all 18 quarters combined.
+**Figure 2.** Folded and binned light curve of Kepler-8b in a flattening window of 401 and a time bin size of 0.01. The transit is centered near orbital phase 0. The dashed lines indicate the median in-transit and out-of-transit fluxes used to calculate the transit depth. This light curve graph combines all 18 quarters.
 
  Folder | Shows |
 | :--- | :--- |
@@ -96,6 +96,7 @@ Comparing quarters: At first, the depth varied by about 30% between quarters. Th
 | `LC_diff_windowlengths/` | Transit with flattening windows of 101, 201, 401, and 801 points |
 | `LC_diff_timebinsizes/` | Transit with bin sizes from 0.0001 to 1.0 days |
 | `LC_diff_quarters/` | Each quarter before (`heavy_variations`) and after (`minimal_variations`) the cadence fix |
+| `LC_BATMAN/` | Transits made using BATMAN package |
 
 
 # Limitations
