@@ -10,7 +10,7 @@ To begin, I downloaded the star's light curve (its brightness over time), remove
 
 Next, I used the `remove_outliers()` function to remove points caused by things like telemetry glitches and cosmic rays. The parameter `sigma` sets how many standard deviations a point's flux can be from the median before it counts as an outlier and is removed.
 
-To choose sigma, I looked at the initial light curve. The main band of data spanned about 0.998 to 1.002, so the standard deviation (σ) is roughly 0.001. There were also upward spikes reaching 1.010–1.012. A spike at 1.010 is 0.010 above the median of 1.000, which is 0.010 / 0.001 = 10σ. I chose sigma = 8–9 because it sits just below those spikes, so they are removed, but well above the normal scatter. Going much lower starts removing real data. With a low value like sigma = 3, Lightkurve treats points in the transit dip as outliers and deletes them, which can erase the planet's signal entirely. The plots in `figures/LC_sigmavalues/` show this. Choosing sigma carefully keeps the real signal while removing bad points.
+To choose sigma, I looked at the initial light curve. The main band of data spanned about 0.998 to 1.002, so the standard deviation (σ) is roughly 0.001. There were also upward spikes reaching 1.010–1.012. A spike at 1.010 is 0.010 above the median of 1.000, which is 0.010 / 0.001 = 10σ. I chose sigma = 8–9 because it sits just below those spikes, so they are removed, but well above the normal scatter. Going much lower starts removing real data. With a low value like sigma = 3, Lightkurve treats points in the transit dip as outliers and deletes them, which can erase the planet's signal entirely. The plots in `data/figures/LC_sigmavalues/` demonstrate this. Choosing sigma carefully keeps the real signal while removing bad points.
 
 Alternatively, `sigma_upper` and `sigma_lower` set separate thresholds for points above and below the median. `sigma_upper` handles upward spikes (cosmic rays, stellar flares), and `sigma_lower` handles downward points, which include the transits we want to keep. Good practice is to clip upward spikes aggressively and downward points gently. For now, I used sigma = 9, which gave the cleanest results.
 
@@ -60,7 +60,7 @@ I tested bin sizes from 0.0001 up to 1.0 days (`figures/LC_diff_timebinsizes/`).
 
 Why use `window_length = 401`? To test this, I flattened the light curve with window lengths of 101, 201, 401, and 801. The window length is measured in data points, and it controls the timescale of the trend Lightkurve removes. At long cadence (one point every ~29.4 minutes), 401 points is about 8 days. Smaller windows follow shorter-term changes, and larger windows follow only slower changes.
 
-I measured the depth for each window using the same transit regions. Because the light curve is folded so that time 0 is mid-transit, I defined the in-transit region as −0.02 < t < 0.02 days and the out-of-transit region as t < −0.1 or t > 0.1 days. The gap between these regions skips ingress and egress, the sloped parts of the transit where the planet is only partly covering the star. This way, F_in measures the deepest part of the transit and F_out measures the normal brightness.
+I measured the depth for each window using the same transit regions. Because the light curve is folded so that time 0 is mid-transit, I defined the in-transit region as −0.02 < t < 0.02 days and the out-of-transit region as t < −0.1 or t > 0.1 days. The gap between these regions skips ingress and egress, the sloped parts of the transit where the planet is only partly covering the star. This way, F_in measures the deepest part of the transit, and F_out measures the normal brightness.
 
 F_in is the median flux in the in-transit region, and F_out is the median flux in the out-of-transit region. The median is less affected by scattered points than the mean. The transit depth is
 
@@ -105,6 +105,8 @@ Up to this point, I had used Quarter 4 for most of my analysis. Kepler observed 
 
 I wanted to check whether my transit depth measurements were consistent across all the quarters. I downloaded and processed each quarter separately, then measured its transit depth using the same method. I defined the in-transit region as |t| < 0.05 days and the out-of-transit region as |t| > 0.15 days from the transit midpoint. The out-of-transit flux, \(F_{\text{out}}\), was between 1.00000 and 1.00001 in every quarter.
 
+Note: the transit regions used for the individual-quarter comparison differed slightly from those used in the original Quarter 4 analysis. For the quarter comparison, I used a wider in-transit region to include more observations near the center of the transit. Therefore, the depths from the two analyses should not be treated as perfectly identical measurements. The comparison across quarters is most meaningful because the same masks and processing procedure were applied consistently to each quarter.
+
 | **Quarter** | **F_in (before fix)** | **Depth (before fix)** | **F_in (after fix)** | **Depth (after fix)** |
 | ----------- | --------------------- | ---------------------- | -------------------- | --------------------- |
 | 0           | 0.99134               | 0.866%                 | 0.99134              | 0.866%                |
@@ -136,27 +138,27 @@ Kepler-8b's transit lasts approximately 3.3 hours. This meant that the flattenin
 
 To fix this, I specified long-cadence data when downloading every quarter and reran the analysis. This made the time span of the flattening window consistent across all the quarters. After the correction, the measured depths ranged from 0.857% to 0.873%, a relative difference of about 1.8%, with a mean of 0.867%. The much smaller variation showed that the original differences were largely caused by inconsistent data cadence and its effect on flattening, rather than actual changes in the planet's transit depth.
 
-I also refined the orbital period search. My original period grid was too coarse to identify the period precisely. I narrowed the search to 20,000 evenly spaced periods between 3.4 and 3.6 days, giving a spacing of approximately 0.00001 days. This allowed BLS to identify a period of about 3.5225 days, much closer to the published value of 3.52254 days. With this more precise period, the folded transits lined up more accurately across the quarters.
+I also refined the orbital period search. My original period grid was too coarse to identify the period precisely. I refined the search by testing 20,000 evenly spaced trial periods between 3.4 and 3.6 days, producing a spacing of approximately 0.00001 days. The refined analysis recovered a period of approximately 3.5225 days, much closer to the published value of 3.52254 days (Jenkins et al. 2010). I used this refined period for the multi-quarter analysis so that the transits could be aligned more accurately. With this more precise period, the folded transits lined up more accurately across the quarters.
 
-One small implementation detail: when building the quarter comparison table, I converted \(F_{\text{in}}\) and \(F_{\text{out}}\) to plain numbers using `float()`. Lightkurve stores flux measurements as Astropy objects with units and masks, which caused errors when I tried to round them or insert them directly into the table. Converting them to regular floating-point values resolved the issue.
+Note: when building the quarter comparison table, I converted \(F_{\text{in}}\) and \(F_{\text{out}}\) to plain numbers using `float()`. Lightkurve stores flux measurements as Astropy objects with units and masks, which caused errors when I tried to round them or insert them directly into the table. Converting them to regular floating-point values resolved the issue.
 
 ## Combining the Quarters
 
-After checking the individual quarters, I combined them to see how the transit looked over the full four-year observation period. I removed invalid measurements and outliers, flattened each quarter separately, and then stitched the processed light curves together. I folded the combined light curve using the refined orbital period and binned the data to make the transit easier to see.
+After analyzing the individual quarters, I combined the processed light curves to examine the transit over the full observational baseline. Each quarter was cleaned, normalized, and flattened separately before being stitched together. I then folded the combined light curve using the refined orbital period of approximately 3.5225 days and binned the observations for visualization.
 
-For the combined light curve, my median-based transit depth was 0.868%, which agrees closely with the mean depth of 0.867% from the individual quarters. I also compared this with the BLS depth estimate of 0.839%, a difference of about 3%.
+The median-based transit depth of the combined light curve was 0.868%, closely matching the mean depth of 0.867% measured across the individual quarters. The BLS analysis returned a slightly smaller depth of 0.839%, a difference of about 3%. 
 
 The difference comes from how the two methods measure the transit. BLS models a transit as a flat-bottomed box, with a constant decrease in brightness throughout the transit. A real transit is not perfectly flat because of limb darkening: the center of the star is brighter than its edges. This produces a curved, U-shaped transit in which the flux decreases more near the center than during ingress and egress. When BLS fits a flat box across the entire transit, it averages the shallower edges with the deeper center, producing a smaller depth estimate. My median-based method measures the deepest part of the transit, so it produces a slightly larger value.
 
-## Modeling the Transit with batman
+## Modeling the Transit with BATMAN
 
 So far, I had estimated the transit depth by comparing the median flux inside and outside the transit. I also estimated the planet's size using \(R_p/R_\star = \sqrt{\delta}\). However, this equation assumes that the star has uniform brightness across its disk. Real stars are dimmer near their edges, an effect called limb darkening. This changes the shape of the transit and means that a simple depth measurement does not fully describe the transit.
 
-To account for this, I used the Python package `batman` (Kreidberg 2015) to generate a physical transit model. I used published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of \(R_p/R_\star = 0.09809\), a scaled semi-major axis of \(a/R_\star = 6.97\), an inclination of 84.07°, and a circular orbit.
+To account for this, I used the Python package `batman` (Kreidberg 2015) to generate theoretical transit models. I used published parameters for Kepler-8b from Jenkins et al. (2010): an orbital period of 3.52254 days, a radius ratio of \(R_p/R_\star = 0.09809\), a scaled semi-major axis of \(a/R_\star = 6.97\), an inclination of 84.07°, and a circular orbit. Rather than fitting these parameters to the observations, I initially held the orbital parameters fixed and investigated how different limb-darkening laws affected the shape of the theoretical transit, hence why it's called "theoretical". 
 
-Kepler's long-cadence measurements average the star's brightness over an exposure time of approximately 29.4 minutes. Because the brightness can change during that exposure as the planet moves across the star, I configured the model to account for the same exposure time. This makes the modeled light curve more directly comparable to the observed Kepler data.
+Kepler's long-cadence measurements average the star's brightness over an exposure time of approximately 29.4 minutes. Since the planet moves across the star during each exposure, its position and the resulting stellar brightness can change throughout the measurement. To account for this, I configured BATMAN to integrate the model over an equivalent exposure time using supersampling. This makes the modeled light curve more directly comparable to the long-cadence Kepler observations.
 
-BATMAN also allows different limb-darkening laws to be used when generating a transit model. I used this feature to compare how different assumptions about the star's brightness distribution affect the shape of the modeled transit.
+BATMAN also allows different limb-darkening laws to be applied when generating transit models. Limb darkening describes how a star appears brighter near its center and dimmer toward its edges. I compared different limb-darkening laws to investigate how the assumed stellar brightness distribution affected the shape of the modeled transit.
 
 ## Comparing Limb-Darkening Laws
 
@@ -173,7 +175,7 @@ For each law, I assigned a set of limb-darkening coefficients and generated a tr
 
 The nonlinear law produced the lowest RMSE (0.000500), followed by the quadratic law (0.000545), linear law (0.000554), and uniform law (0.000633). Among the four models I tested, the nonlinear law reproduced the observed transit most closely. The uniform law had the highest error, which is consistent with the importance of accounting for limb darkening when modeling an exoplanet transit.
 
-However, the coefficients for each law were assigned rather than fitted to the observed data. This means the comparison only shows how well these particular coefficient values reproduced the light curve, not how well each law could perform with optimized coefficients. The nonlinear law also has four coefficients, compared with two for the quadratic law and one for the linear law, giving it more flexibility. A more complex model can produce a lower RMSE simply because it has more parameters. In the future, I could optimize the coefficients for each law and compare the results to determine whether the nonlinear model still provides the best fit.
+Note: these coefficients for each law were assigned rather than fitted to the observed data. This means the comparison only shows how well these particular coefficient values reproduced the light curve, not how well each law could perform with optimized coefficients. The nonlinear law also has four coefficients, compared with two for the quadratic law and one for the linear law, giving it more flexibility. A more complex model can produce a lower RMSE simply because it has more parameters.
 
 ## References
 
